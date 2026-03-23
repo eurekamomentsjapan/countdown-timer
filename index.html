@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>承継・拾｜eBay輸出コンサル カウントダウン</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 30%, #0d0d3b 70%, #050520 100%);
+    color: #fff;
+    font-family: 'Noto Sans JP', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 背景パーティクル */
+  .particles {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(100, 200, 255, 0.15);
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    max-width: 1000px;
+    width: 100%;
+  }
+
+  .header {
+    margin-bottom: 1rem;
+  }
+  .header h1 {
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 700;
+    color: #8ec8f8;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .deadline {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: #f0c040;
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* メインカウントダウン */
+  .countdown {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.5rem, 2vw, 1.5rem);
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .unit {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: clamp(1rem, 2vw, 1.5rem) clamp(0.8rem, 2vw, 1.8rem);
+    min-width: clamp(80px, 15vw, 130px);
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .unit:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(100, 180, 255, 0.15);
+  }
+
+  .unit-value {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #ffffff 0%, #8ec8f8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .unit-label {
+    font-size: clamp(0.65rem, 1.5vw, 0.85rem);
+    color: #7aa8cc;
+    margin-top: 0.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* 秒のハイライト */
+  .unit.seconds {
+    border-color: rgba(240, 192, 64, 0.3);
+    background: rgba(240, 192, 64, 0.05);
+  }
+  .unit.seconds .unit-value {
+    background: linear-gradient(180deg, #f0c040 0%, #ff8844 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* プログレスバー */
+  .progress-section {
+    margin-bottom: 2rem;
+  }
+  .progress-label {
+    font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+    color: #7aa8cc;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+  .progress-bar-outer {
+    width: 100%;
+    max-width: 600px;
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #f0c040, #ff6644);
+    transition: width 1s linear;
+  }
+  .progress-percent {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 700;
+    color: #f0c040;
+    margin-top: 0.5rem;
+  }
+
+  /* メッセージ */
+  .message {
+    font-size: clamp(0.9rem, 2vw, 1.15rem);
+    color: #a0c8e8;
+    line-height: 1.8;
+    margin-top: 1.5rem;
+  }
+  .message strong {
+    color: #f0c040;
+    font-weight: 700;
+  }
+
+  /* 期間終了 */
+  .ended {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    color: #f0c040;
+    font-weight: 900;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* 秒の点滅ドット */
+  .blink {
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>承継・拾｜eBay輸出コンサル</h1>
+  </div>
+  <div class="deadline">LIFE LINE: 2026.08.31</div>
+
+  <div class="countdown" id="countdown">
+    <div class="unit">
+      <div class="unit-value" id="months">--</div>
+      <div class="unit-label">Months</div>
+    </div>
+    <div class="unit">
+      <div class="unit-value" id="days">--</div>
+      <div class="unit-label">Days</div>
+    </div>
+    <div class="unit">
+      <div class="unit-value" id="hours">--</div>
+      <div class="unit-label">Hours</div>
+    </div>
+    <div class="unit">
+      <div class="unit-value" id="minutes">--</div>
+      <div class="unit-label">Minutes</div>
+    </div>
+    <div class="unit seconds">
+      <div class="unit-value" id="seconds">--</div>
+      <div class="unit-label">Seconds</div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">コンサル期間の経過</div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-percent" id="progressPercent">--%</div>
+  </div>
+
+  <div class="message" id="message"></div>
+</div>
+
+<script>
+  // 期限: 2026年8月31日 23:59:59
+  const DEADLINE = new Date('2026-08-31T23:59:59+09:00');
+  // コンサル開始日: 2025年9月1日
+  const START = new Date('2025-09-01T00:00:00+09:00');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function getMonthsDiff(from, to) {
+    let months = (to.getFullYear() - from.getFullYear()) * 12
+                 + (to.getMonth() - from.getMonth());
+    // 日付がまだ来ていなければ1ヶ月引く
+    const tempDate = new Date(from);
+    tempDate.setMonth(tempDate.getMonth() + months);
+    if (tempDate > to) months--;
+    return Math.max(0, months);
+  }
+
+  function getRemainingDaysAfterMonths(now, deadline, months) {
+    const base = new Date(now);
+    base.setMonth(base.getMonth() + months);
+    const diff = deadline - base;
+    return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+  }
+
+  function update() {
+    const now = new Date();
+    const diff = DEADLINE - now;
+
+    if (diff <= 0) {
+      document.getElementById('countdown').innerHTML =
+        '<div class="ended">コンサル期間が終了しました</div>';
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('progressPercent').textContent = '100%';
+      document.getElementById('message').innerHTML =
+        'お疲れさまでした！ここからが本当のスタートです。';
+      return;
+    }
+
+    const months = getMonthsDiff(now, DEADLINE);
+    const daysAfterMonths = getRemainingDaysAfterMonths(now, DEADLINE, months);
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const hrs = Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60));
+    const mins = Math.floor((totalSeconds % (60 * 60)) / 60);
+    const secs = totalSeconds % 60;
+
+    document.getElementById('months').textContent = months;
+    document.getElementById('days').textContent = pad(daysAfterMonths);
+    document.getElementById('hours').textContent = pad(hrs);
+    document.getElementById('minutes').textContent = pad(mins);
+    document.getElementById('seconds').textContent = pad(secs);
+
+    // プログレスバー
+    const totalDuration = DEADLINE - START;
+    const elapsed = now - START;
+    const percent = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
+    document.getElementById('progressBar').style.width = percent.toFixed(2) + '%';
+    document.getElementById('progressPercent').textContent = percent.toFixed(1) + '%';
+
+    // 残り日数（トータル）
+    const totalDays = Math.ceil(diff / (1000 * 60 * 60 * 24));
+
+    // メッセージ（開くたびにランダムで変わる）
+    const messages = [
+      // 時間の価値
+      `残り<strong>${totalDays}日</strong>。1日1日が、あなたの未来を変える。`,
+      `この1秒も、eBayでの成功につながっている。`,
+      `今この瞬間に集中しよう。残り<strong>${totalDays}日</strong>で人生は変わる。`,
+      `<strong>${totalDays}日</strong>後、あなたは今日の自分に感謝する。`,
+      `今日という日は、二度と来ない。全力で使い切ろう。`,
+      `残り<strong>${totalDays}日</strong>。この数字が減るたび、あなたは成長している。`,
+      `1秒1秒が投資だ。何に使うかは、あなたが決める。`,
+      `時間は全員に平等。でも使い方で差がつく。`,
+      `「あとでやろう」は「やらない」と同じ。今やろう。`,
+      `未来のあなたは、今日のあなたの行動でできている。`,
+
+      // 行動・挑戦
+      `迷ったら、出品しよう。答えは市場が教えてくれる。`,
+      `完璧を待つな。まず出品、そこから改善。`,
+      `リサーチ1時間は、明日の売上をつくる1時間。`,
+      `今日1品出品すれば、明日の自分が楽になる。`,
+      `失敗は経験値。出品しない日はゼロ経験値。`,
+      `行動した人だけが、結果を手にする。`,
+      `小さな一歩の積み重ねが、大きな成果になる。`,
+      `「やるかやらないか」ではなく「いつやるか」。答えは今。`,
+      `今日のリサーチが、来月の利益を生む。`,
+      `手を動かそう。考えすぎる前に、1品出品しよう。`,
+
+      // マインドセット
+      `あなたがeBayを選んだのではない。eBayがあなたを選んだ。`,
+      `成功者は、やめなかった人のこと。`,
+      `壁にぶつかった？おめでとう。成長の証だ。`,
+      `売れない日があっても、続けた人が勝つ。`,
+      `不安は行動で消える。恐れは挑戦で消える。`,
+      `昨日の自分を超えることだけに集中しよう。`,
+      `うまくいかない時こそ、基本に立ち返ろう。`,
+      `「できるかな」ではなく「どうやるか」を考えよう。`,
+      `ライバルは他の誰かじゃない。昨日の自分だ。`,
+      `あなたの商品を待っている人が、世界中にいる。`,
+
+      // 仲間・承継
+      `あなたは一人じゃない。同じ志の仲間がいる。`,
+      `承継・拾の仲間と共に、最高の1年にしよう。`,
+      `この期間で得たものは、一生の財産になる。`,
+      `仲間の成功を喜べる人が、次に成功する。`,
+      `今ここで学んでいることが、未来の武器になる。`,
+      `コンサル期間は有限。でも身につけた力は無限。`,
+      `同じ船に乗った仲間がいる。全員で目的地に着こう。`,
+      `一人では見えなかった景色が、仲間といると見える。`,
+
+      // 数字で感じる
+      `残り<strong>${totalDays}日</strong>は、約<strong>${totalDays * 24}時間</strong>。1時間も無駄にできない。`,
+      `残り<strong>${totalDays}日</strong>。毎日1品出品すれば<strong>${totalDays}品</strong>になる。`,
+      `あと<strong>${Math.floor(totalDays / 7)}週間</strong>。1週間ごとに目標を立てよう。`,
+      `残り<strong>${totalDays}日</strong>で<strong>${totalDays * 3}回</strong>食事をする。その間に何品出品できる？`,
+
+      // 朝・夜の意識
+      `朝起きたら、まず今日のゴールを1つ決めよう。`,
+      `寝る前に振り返ろう。今日は前に進めたか？`,
+      `朝の30分が、1日の流れを決める。`,
+      `今日やれることを、明日に持ち越さない。`,
+
+      // eBay具体的
+      `タイトルを1つ見直すだけで、アクセスが変わる。`,
+      `写真のクオリティは、信頼のクオリティ。`,
+      `世界中のバイヤーが、あなたの出品を待っている。`,
+      `日本にあって世界にないもの。それがあなたの武器。`,
+      `セラーとして成長する最速の方法は「量」をこなすこと。`,
+      `フィードバックの1つ1つが、信頼の積み重ね。`,
+      `Send Offerは最強の営業ツール。使い倒そう。`,
+      `Promoted Listingsを使えば、あなたの商品が世界に届く。`,
+
+      // 人生・ビジョン
+      `eBay輸出は手段。目的は、あなたが望む人生を生きること。`,
+      `1年後、「あの時始めてよかった」と必ず思う。`,
+      `この挑戦が、あなたの人生のターニングポイントになる。`,
+      `自由な働き方は、自分で掴み取るもの。`,
+      `場所を選ばず、世界を相手にビジネスができる。それがeBay。`,
+      `あなたの「当たり前」が、海外では「宝物」になる。`,
+      `稼ぐ力は、誰にも奪えない最強の資産。`,
+    ];
+    // ページ読み込み時にランダムに1つ選び、10秒ごとに別のものへ切り替え
+    if (!window._msgSeed) window._msgSeed = Math.floor(Math.random() * messages.length);
+    const msgIndex = (window._msgSeed + Math.floor(now.getTime() / 10000)) % messages.length;
+    document.getElementById('message').innerHTML = messages[msgIndex];
+  }
+
+  // パーティクル生成
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const el = document.createElement('div');
+      el.className = 'particle';
+      const size = Math.random() * 4 + 2;
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.left = Math.random() * 100 + '%';
+      el.style.animationDuration = (Math.random() * 15 + 10) + 's';
+      el.style.animationDelay = (Math.random() * 15) + 's';
+      container.appendChild(el);
+    }
+  }
+
+  createParticles();
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
